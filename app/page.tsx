@@ -112,22 +112,22 @@ export default function Home() {
   const currentCard = flashcardsData[currentIndex]
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center p-2 md:p-4">
+    <main className="h-screen flex flex-col overflow-hidden p-1 sm:p-2 md:p-3">
       {/* Header with Dark Mode Toggle and Progress */}
-      <div className="w-full mb-4 flex items-center justify-between px-4">
-        <div className="flex items-center gap-3">
-          <div className="text-base md:text-lg lg:text-xl text-gray-600 dark:text-gray-400 font-medium">
+      <div className="w-full flex-shrink-0 mb-1 sm:mb-2 flex items-center justify-between px-2 sm:px-4">
+        <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <div className="text-xs sm:text-sm md:text-base lg:text-lg text-gray-600 dark:text-gray-400 font-medium">
             Card {currentIndex + 1} of {flashcardsData.length}
           </div>
           {currentCard.category && (
-            <span className="px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs md:text-sm font-medium">
+            <span className="px-2 py-0.5 sm:px-3 sm:py-1 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs sm:text-sm font-medium">
               {currentCard.category}
             </span>
           )}
         </div>
         <button
           onClick={toggleDarkMode}
-          className="px-4 py-2 md:px-6 md:py-3 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors text-lg md:text-xl"
+          className="px-2 py-1 sm:px-3 sm:py-1.5 md:px-4 md:py-2 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors text-sm sm:text-base md:text-lg flex-shrink-0"
           aria-label="Toggle dark mode"
         >
           {darkMode ? '☀️' : '🌙'}
@@ -136,7 +136,7 @@ export default function Home() {
 
       {/* Flashcard */}
       <div
-        className="w-full flex items-center justify-center flex-1 mb-2"
+        className="w-full flex-1 flex items-center justify-center min-h-0 overflow-hidden"
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
@@ -150,26 +150,26 @@ export default function Home() {
       </div>
 
       {/* Navigation Controls */}
-      <div className="w-full flex flex-col items-center gap-4 md:gap-6 pb-2">
+      <div className="w-full flex-shrink-0 flex flex-col items-center gap-1 sm:gap-2 md:gap-3 mt-4 pb-1 sm:pb-2">
         {/* Prev/Next Buttons */}
-        <div className="flex items-center gap-3 md:gap-4">
+        <div className="flex items-center gap-2 sm:gap-3 md:gap-4 flex-wrap justify-center">
           <button
             onClick={prevCard}
-            className="px-6 py-3 md:px-8 md:py-4 rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-semibold transition-colors text-base md:text-lg lg:text-xl"
+            className="px-3 py-1.5 sm:px-4 sm:py-2 md:px-6 md:py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-semibold transition-colors text-xs sm:text-sm md:text-base lg:text-lg"
             aria-label="Previous card"
           >
             ← Previous
           </button>
           <button
             onClick={() => setIsFlipped((prev) => !prev)}
-            className="px-6 py-3 md:px-8 md:py-4 rounded-lg bg-gray-600 hover:bg-gray-700 dark:bg-gray-500 dark:hover:bg-gray-600 text-white font-semibold transition-colors text-base md:text-lg lg:text-xl"
+            className="px-3 py-1.5 sm:px-4 sm:py-2 md:px-6 md:py-2.5 rounded-lg bg-gray-600 hover:bg-gray-700 dark:bg-gray-500 dark:hover:bg-gray-600 text-white font-semibold transition-colors text-xs sm:text-sm md:text-base lg:text-lg"
             aria-label="Flip card"
           >
             Flip Card
           </button>
           <button
             onClick={nextCard}
-            className="px-6 py-3 md:px-8 md:py-4 rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-semibold transition-colors text-base md:text-lg lg:text-xl"
+            className="px-3 py-1.5 sm:px-4 sm:py-2 md:px-6 md:py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-semibold transition-colors text-xs sm:text-sm md:text-base lg:text-lg"
             aria-label="Next card"
           >
             Next →
@@ -177,15 +177,15 @@ export default function Home() {
         </div>
 
         {/* Card Index Dots */}
-        <div className="flex flex-wrap items-center justify-center gap-2 max-w-full px-4">
+        <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 max-w-full px-2 sm:px-4">
           {flashcardsData.map((_, index) => (
             <button
               key={index}
               onClick={() => jumpToCard(index)}
-              className={`h-3 md:h-4 rounded-full transition-all ${
+              className={`h-2 sm:h-2.5 md:h-3 rounded-full transition-all ${
                 index === currentIndex
-                  ? 'bg-blue-600 dark:bg-blue-500 w-8 md:w-10'
-                  : 'bg-gray-300 dark:bg-gray-600 hover:bg-gray-400 dark:hover:bg-gray-500 w-3 md:w-4'
+                  ? 'bg-blue-600 dark:bg-blue-500 w-6 sm:w-7 md:w-8'
+                  : 'bg-gray-300 dark:bg-gray-600 hover:bg-gray-400 dark:hover:bg-gray-500 w-2 sm:w-2.5 md:w-3'
               }`}
               aria-label={`Go to card ${index + 1}`}
             />
@@ -193,7 +193,7 @@ export default function Home() {
         </div>
 
         {/* Keyboard Shortcuts Hint */}
-        <div className="mt-2 text-sm md:text-base text-gray-500 dark:text-gray-400 text-center">
+        <div className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 text-center">
           <p>Use ← → arrow keys to navigate, Space or Enter to flip</p>
         </div>
       </div>
