@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import Flashcard from '@/components/Flashcard'
-import { flashcardsData } from '@/data/flashcardsData'
+import { flashcardsData as staticFlashcardsData } from '@/data/flashcardsData'
+import Link from 'next/link'
 
 export default function Home() {
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -10,6 +11,29 @@ export default function Home() {
   const [darkMode, setDarkMode] = useState(false)
   const [touchStart, setTouchStart] = useState<number | null>(null)
   const [touchEnd, setTouchEnd] = useState<number | null>(null)
+  const [flashcards, setFlashcards] = useState(staticFlashcardsData)
+
+  // Load flashcards from localStorage on mount
+  useEffect(() => {
+    const loadFlashcards = () => {
+      try {
+        const saved = localStorage.getItem('flashcards')
+        if (saved) {
+          const parsed = JSON.parse(saved)
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setFlashcards(parsed)
+            return
+          }
+        }
+      } catch (error) {
+        console.error('Failed to load flashcards from localStorage:', error)
+      }
+      // Fallback to static data
+      setFlashcards(staticFlashcardsData)
+    }
+
+    loadFlashcards()
+  }, [])
 
   // Load saved index and dark mode from localStorage
   useEffect(() => {
@@ -18,7 +42,7 @@ export default function Home() {
 
     if (savedIndex !== null) {
       const index = parseInt(savedIndex, 10)
-      if (index >= 0 && index < flashcardsData.length) {
+      if (index >= 0 && index < flashcards.length) {
         setCurrentIndex(index)
       }
     }
@@ -49,15 +73,15 @@ export default function Home() {
 
   // Navigate to next card
   const nextCard = useCallback(() => {
-    setCurrentIndex((prev) => (prev + 1) % flashcardsData.length)
+    setCurrentIndex((prev) => (prev + 1) % flashcards.length)
     setIsFlipped(false)
-  }, [])
+  }, [flashcards.length])
 
   // Navigate to previous card
   const prevCard = useCallback(() => {
-    setCurrentIndex((prev) => (prev - 1 + flashcardsData.length) % flashcardsData.length)
+    setCurrentIndex((prev) => (prev - 1 + flashcards.length) % flashcards.length)
     setIsFlipped(false)
-  }, [])
+  }, [flashcards.length])
 
   // Jump to specific card
   const jumpToCard = (index: number) => {
@@ -109,7 +133,25 @@ export default function Home() {
     }
   }
 
-  const currentCard = flashcardsData[currentIndex]
+  const currentCard = flashcards[currentIndex]
+
+  if (!currentCard) {
+    return (
+      <main className="min-h-screen flex items-center justify-center p-4">
+        <div className="text-center">
+          <p className="text-xl text-gray-600 dark:text-gray-400 mb-4">
+            No flashcards available
+          </p>
+          <Link
+            href="/upload"
+            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors"
+          >
+            Upload Document to Generate Flashcards
+          </Link>
+        </div>
+      </main>
+    )
+  }
 
   return (
     <main className="h-screen flex flex-col overflow-hidden p-1 sm:p-2 md:p-3">
@@ -117,7 +159,7 @@ export default function Home() {
       <div className="w-full flex-shrink-0 mb-1 sm:mb-2 flex items-center justify-between px-2 sm:px-4">
         <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
           <div className="text-xs sm:text-sm md:text-base lg:text-lg text-gray-600 dark:text-gray-400 font-medium">
-            Card {currentIndex + 1} of {flashcardsData.length}
+            Card {currentIndex + 1} of {flashcards.length}
           </div>
           {currentCard.category && (
             <span className="px-2 py-0.5 sm:px-3 sm:py-1 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 text-xs sm:text-sm font-medium">
@@ -125,13 +167,22 @@ export default function Home() {
             </span>
           )}
         </div>
-        <button
-          onClick={toggleDarkMode}
-          className="px-2 py-1 sm:px-3 sm:py-1.5 md:px-4 md:py-2 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors text-sm sm:text-base md:text-lg flex-shrink-0"
-          aria-label="Toggle dark mode"
-        >
-          {darkMode ? '☀️' : '🌙'}
-        </button>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/upload"
+            className="px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg bg-green-600 hover:bg-green-700 dark:bg-green-500 dark:hover:bg-green-600 text-white text-xs sm:text-sm font-medium transition-colors"
+            title="Upload document to generate flashcards"
+          >
+            📄 Upload
+          </Link>
+          <button
+            onClick={toggleDarkMode}
+            className="px-2 py-1 sm:px-3 sm:py-1.5 md:px-4 md:py-2 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors text-sm sm:text-base md:text-lg flex-shrink-0"
+            aria-label="Toggle dark mode"
+          >
+            {darkMode ? '☀️' : '🌙'}
+          </button>
+        </div>
       </div>
 
       {/* Flashcard */}
@@ -178,7 +229,7 @@ export default function Home() {
 
         {/* Card Index Dots */}
         <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 max-w-full px-2 sm:px-4">
-          {flashcardsData.map((_, index) => (
+          {flashcards.map((_, index) => (
             <button
               key={index}
               onClick={() => jumpToCard(index)}
