@@ -14,18 +14,21 @@ export async function POST(request: NextRequest) {
     // Limit text to avoid token limits (first 4000 characters)
     const textToProcess = text.substring(0, 4000)
 
-    const prompt = `Based on the following text, generate 10 flashcards with questions and answers.
-Format the response as a JSON array where each item has:
-- id: number (sequential starting from 1)
-- question: string (clear and concise question)
-- answer: string (detailed answer)
-- category: string (optional, infer from content)
+    const prompt = `Generate 10 flashcards from this text. Return ONLY a JSON array:
+[
+  {"id": 1, "question": "...", "answer": "...", "category": "..."},
+  {"id": 2, "question": "...", "answer": "...", "category": "..."}
+]
 
 Text:
 ${textToProcess}
 
-Return ONLY a valid JSON array, no markdown formatting, no explanations, no code blocks. Start with [ and end with ].`
+JSON only, no markdown, no explanations:`
 
+    console.log('Calling Ollama at:', OLLAMA_URL)
+    console.log('Prompt length:', prompt.length)
+
+    const startTime = Date.now()
     const response = await fetch(`${OLLAMA_URL}/api/generate`, {
       method: 'POST',
       headers: {
@@ -36,26 +39,35 @@ Return ONLY a valid JSON array, no markdown formatting, no explanations, no code
         prompt: prompt,
         stream: false,
         options: {
-          temperature: 0.7,
-          num_predict: 2000,
+          temperature: 0.5, // Lower temperature for more focused output
+          num_predict: 2000, // Enough for 10 flashcards
         }
       }),
-      // Add timeout for Cloud Run
-      signal: AbortSignal.timeout(300000) // 5 minutes
+      // Add timeout for Cloud Run - reduced to 2 minutes for faster failure detection
+      signal: AbortSignal.timeout(120000) // 2 minutes
     })
+
+    const elapsedTime = Date.now() - startTime
+    console.log(`Ollama response status: ${response.status} ${response.statusText} (took ${elapsedTime}ms)`)
 
     if (!response.ok) {
       const errorText = await response.text()
       console.error('Ollama API error:', response.status, errorText)
-      throw new Error(`Ollama API error: ${response.status} ${response.statusText}`)
+      throw new Error(`Ollama API error: ${response.status} ${response.statusText}. Details: ${errorText}`)
     }
 
     const data = await response.json()
+    console.log('Ollama response data keys:', Object.keys(data))
+    console.log('Response length:', data.response ? data.response.length : 0)
+
     const generatedText = data.response || ''
 
     if (!generatedText) {
+      console.error('Empty response from Ollama. Full data:', JSON.stringify(data, null, 2))
       throw new Error('No response from Ollama')
     }
+
+    console.log('Generated text preview (first 200 chars):', generatedText.substring(0, 200))
 
     // Extract JSON from response (sometimes Ollama adds extra text)
     let flashcards = []
@@ -101,6 +113,8 @@ Return ONLY a valid JSON array, no markdown formatting, no explanations, no code
 
   } catch (error) {
     console.error('Generation error:', error)
+    console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace')
+    console.error('Error name:', error instanceof Error ? error.name : 'Unknown')
 
     if (error instanceof Error && error.name === 'AbortError') {
       return NextResponse.json(
@@ -109,10 +123,15 @@ Return ONLY a valid JSON array, no markdown formatting, no explanations, no code
       )
     }
 
+    // Return more detailed error information
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+    const errorDetails = error instanceof Error ? error.stack : String(error)
+
     return NextResponse.json(
       {
         error: 'Failed to generate flashcards',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: errorMessage,
+        debug: process.env.NODE_ENV === 'development' ? errorDetails : undefined
       },
       { status: 500 }
     )
